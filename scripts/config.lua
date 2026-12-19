@@ -1,0 +1,52 @@
+local Menu = {}
+
+local MENU_ID = "URRMenu"
+local ELEM_ID = "URRElem"
+local TAB_ID = "URRWindow"
+local CHECKBOX_UNLOCKS_ID = "showUnlocks"
+local CHECKBOX_MARKS_ID = "showMarks"
+local CHECKBOX_NAMES_ID = "showNames"
+local SLIDER_MARKS_ALPHA = "marksOpacity"
+local SLIDER_NAMES_ALPHA = "namesOpacity"
+
+function Menu.init(settings, onChange)
+    if ImGui.ElementExists(MENU_ID) then
+        ImGui.RemoveMenu(MENU_ID)
+     end
+
+    ImGui.CreateMenu(MENU_ID, "Unlocks Reminder Reload")
+    ImGui.AddElement(MENU_ID, ELEM_ID, ImGuiElement.MenuItem, "Config")
+    ImGui.CreateWindow(TAB_ID, "Unlocks Reminder Reload Config")
+    ImGui.LinkWindowToElement(TAB_ID, ELEM_ID)
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_MARKS_ID, "Show marks hint", function (newVal)
+        settings.showMarks = newVal
+        onChange()
+    end, settings.showMarks)
+    ImGui.SetHelpmarker(CHECKBOX_MARKS_ID, "Toggle the visibility of destination marks hints.")
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_NAMES_ID, "Show unlock names", function (newVal)
+        settings.showNames = newVal
+        onChange()
+    end, settings.showNames)
+    ImGui.SetHelpmarker(CHECKBOX_NAMES_ID, "Toggle the visibility of some unlocks names (cards and other misc).")
+
+    ImGui.AddSliderFloat(TAB_ID, SLIDER_MARKS_ALPHA, "Marks opacity", function(newVal)
+        settings.marksAlpha = newVal
+        onChange()
+    end, settings.marksAlpha, 0, 1, "%.2f")
+    ImGui.SetHelpmarker(SLIDER_MARKS_ALPHA, "Opacity of destination marks hints")
+
+    ImGui.AddSliderFloat(TAB_ID, SLIDER_NAMES_ALPHA, "Unlock names opacity", function(newVal)
+        settings.namesAlpha = newVal
+        onChange()
+    end, settings.namesAlpha, 0, 1, "%.2f")
+    ImGui.SetHelpmarker(SLIDER_NAMES_ALPHA, "Opacity of unlock names (cards and other misc)")
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks", function (newVal)
+        settings.showUnlocks = newVal
+        onChange()
+    end, settings.showUnlocks)
+end
+
+return Menu
