@@ -9,6 +9,7 @@ local CHECKBOX_GREEDUNLOCKS_ID = "showGreedUnlocks"
 local CHECKBOX_UNLOCKS_ID = "showUnlocks"
 local CHECKBOX_MARKS_ID = "showMarks"
 local CHECKBOX_NAMES_ID = "showNames"
+local CHECKBOX_SHAREDUNLOCKS_ID = "showCounters"
 local SLIDER_MARKS_ALPHA = "marksOpacity"
 local SLIDER_NAMES_ALPHA = "namesOpacity"
 
@@ -57,12 +58,17 @@ function Menu.init(settings, onChange)
     end, settings.showCheckmarks)
     ImGui.SetHelpmarker(CHECKBOX_CHECKMARKS_ID, "Toggle the visibility of checkmarks on obtained unlocks.")
 
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_SHAREDUNLOCKS_ID, "Show counters for global unlocks", function (newVal)
+        settings.showCounters = newVal
+        onChange()
+    end, settings.showCounters)
+    ImGui.SetHelpmarker(CHECKBOX_SHAREDUNLOCKS_ID, "Toggle the visibility of Mega Blast, Mega Mush, and Death Certificate counters.")
 
 
-    ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks (legacy, debug)", function (newVal)
+    --[[ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks (legacy, debug)", function (newVal)
         settings.showUnlocks = newVal
         onChange()  
-    end, settings.showUnlocks)
+    end, settings.showUnlocks) ]]
 end
 
 return Menu

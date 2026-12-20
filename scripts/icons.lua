@@ -5,7 +5,22 @@ local TEMPLATES = {
 }
 local cache = {}
 local check
+local font = Font()
+font:Load("font/teammeatfont10.fnt")
 local CHECK_COLOR = Color(1,1,1,0.7)
+local COUNTER_COLOR = KColor(1,1,1,1)
+local SHADOW_COLOR = Color(0, 0, 0, 0.35)
+local OUTLINE_COLOR = Color(1, 1, 1, 0.2); OUTLINE_COLOR:SetColorize(1, 1, 1, 1)
+local UNLOCKED_COLOR = Color(0.7, 0.7, 0.7, 0.5); UNLOCKED_COLOR:SetColorize(0.6, 0.6, 0.6, 1)
+local LOCKED_COLOR = Color(1, 1, 1, 1)
+local COUNTER_SCALE = 0.75
+
+function Icons.counters(slots, origin, getValue)
+    for _, slot in ipairs(slots) do
+        local text = getValue(slot.key)
+        font:DrawStringScaled(tostring(text), origin.X + slot.pos.X, origin.Y + slot.pos.Y, COUNTER_SCALE, COUNTER_SCALE, COUNTER_COLOR, 0, true)
+    end
+end
 
 local function makeFromPng(gfxPath, size)
     local spr = Sprite()
@@ -77,30 +92,22 @@ function Icons.draw(entries, origin, showCheckmarks)
                 icon.spr.Rotation = e.rot or 0
                 
                 -- shadow
-                icon.spr.Color = Color(0, 0, 0, 0.35)
+                icon.spr.Color = SHADOW_COLOR
                 icon.spr:Render(pos + Vector(1, 1.5))
 
                 --outline
-                local outline = Color(1, 1, 1, 0.2)
-                outline:SetColorize(1, 1, 1, 1)
-                icon.spr.Color = outline
-
-                local o = 0.5 --outline thicc
+                icon.spr.Color = OUTLINE_COLOR
+                local o = 0.5 --outline thiccness
                 icon.spr:Render(pos + Vector(-o, 0))
                 icon.spr:Render(pos + Vector( o, 0))
                 icon.spr:Render(pos + Vector( 0, -o))
                 icon.spr:Render(pos + Vector( 0,  o))
 
                 --fading out
-                if unlocked then
-                    local c = Color(0.7, 0.7, 0.7, 0.5)
-                    c:SetColorize(0.6, 0.6, 0.6, 1)
-                    icon.spr.Color = c
-                else
-                    icon.spr.Color = Color(1, 1, 1, 1)
-                end
+                icon.spr.Color = unlocked and UNLOCKED_COLOR or LOCKED_COLOR
                 icon.spr:Render(pos)
-
+                
+                --checkmarks
                 if unlocked and showCheckmarks then
                     check = check or makeFromPng("gfx/ui/unlocks reminder/icons/urdoneit.png")
                     check.Scale = Vector(0.3, 0.3)

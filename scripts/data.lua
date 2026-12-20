@@ -1,8 +1,14 @@
 local Data = {}
 
+Data.shared = {
+    { id = CollectibleType.COLLECTIBLE_MEGA_BLAST, pos = Vector(170, 261), scale = 0.5 },
+    { id = CollectibleType.COLLECTIBLE_MEGA_MUSH, pos = Vector(214, 262), scale = 0.5 },
+    { id = CollectibleType.COLLECTIBLE_DEATH_CERTIFICATE, pos = Vector(265, 262), scale = 0.5 }
+}
+
 Data.unlocks = { --default
     [PlayerType.PLAYER_ISAAC] = {
-        { id = CollectibleType.COLLECTIBLE_D_INFINITY, pos = Vector(122, 204), scale = 0.6 }, --delirium
+        { id = CollectibleType.COLLECTIBLE_D_INFINITY, pos = Vector(122, 202), scale = 0.75 }, --delirium
         { id = CollectibleType.COLLECTIBLE_ISAACS_TEARS, pos = Vector(112, 214), scale = 0.6 }, --isaac
         { id = CollectibleType.COLLECTIBLE_D20, pos = Vector(126, 221), scale = 0.5 }, --blue baby
         { id = CollectibleType.COLLECTIBLE_MOMS_KNIFE, pos = Vector(104, 223), scale = 0.5 }, --satan
@@ -16,7 +22,7 @@ Data.unlocks = { --default
         { id = CollectibleType.COLLECTIBLE_LIL_CHEST, pos = Vector(134, 211), scale = 0.5 }, --greed
         { id = CollectibleType.COLLECTIBLE_D1, pos = Vector(140, 219), scale = 0.5 }, --greedier
     },
-    [PlayerType.PLAYER_MAGDALENE] = {
+    [PlayerType.PLAYER_MAGDALENE] = {   
         { id = CollectibleType.COLLECTIBLE_EUCHARIST, pos = Vector(122, 204), scale = 0.6 }, --delirium
         { id = CollectibleType.COLLECTIBLE_RELIC, pos = Vector(113, 215), scale = 0.6 }, --isaac
         { id = CollectibleType.COLLECTIBLE_CELTIC_CROSS, pos = Vector(126, 221), scale = 0.5 }, --blue baby
@@ -413,5 +419,4 @@ Data.unlocks = { --default
         { gfx = "gfx/ui/unlocks reminder/icons/other/goldentrinket.png", achievement = Achievement.GOLDEN_TRINKET, pos = Vector(133.0, 234.0), scale = 0.6 }, --mega satan
     },
 }
-
 return Data

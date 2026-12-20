@@ -8,6 +8,9 @@ local function getCopy(file, layerId)
     if not c then
         c = Sprite()
         c:Load(file, true)
+        for i = 0, c:GetLayerCount() - 1 do
+            c:GetLayer(i):SetVisible(i == layerId)
+        end
         copies[key] = c
     end
     return c
@@ -19,18 +22,13 @@ function Overlay.draw(pageSpr, pos, layers, settings)
     local file = pageSpr:GetFilename()
 
     for _, L in ipairs(layers) do
-        local c = getCopy(file, L.id)
-
-        c:SetFrame(anim, frame)
-
-        for i = 0, c:GetLayerCount() - 1 do
-            c:GetLayer(i):SetVisible(i == L.id)
+        local a = settings[L.setting] and (L.alpha and tonumber(settings[L.alpha]) or 1) or 0
+        if a > 0 then
+            local c = getCopy(file, L.id)
+            c:SetFrame(anim, frame)
+            c.Color = Color(1, 1, 1, a)
+            c:Render(pos)
         end
-
-        local a = settings[L.setting] and tonumber(settings[L.alpha]) or 0
-        c.Color = Color(1, 1, 1, a)
-
-        c:Render(pos)
     end
 end
 
