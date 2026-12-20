@@ -2,22 +2,28 @@ local Icons = {}
 local TEMPLATES = {
     [32] = "gfx/ui/unlocks reminder/icon.anm2",
     [64] = "gfx/ui/unlocks reminder/icon_64.anm2",
+    [128] = "gfx/ui/unlocks reminder/icon_128.anm2",
 }
 local cache = {}
 local check
 local font = Font()
-font:Load("font/teammeatfont10.fnt")
+font:Load("font/luaminioutlined.fnt")
+
 local CHECK_COLOR = Color(1,1,1,0.7)
+
 local COUNTER_COLOR = KColor(1,1,1,1)
+local COUNTER_SCALE = 1
+
 local SHADOW_COLOR = Color(0, 0, 0, 0.35)
 local OUTLINE_COLOR = Color(1, 1, 1, 0.2); OUTLINE_COLOR:SetColorize(1, 1, 1, 1)
 local UNLOCKED_COLOR = Color(0.7, 0.7, 0.7, 0.5); UNLOCKED_COLOR:SetColorize(0.6, 0.6, 0.6, 1)
 local LOCKED_COLOR = Color(1, 1, 1, 1)
-local COUNTER_SCALE = 0.75
+
 
 function Icons.counters(slots, origin, getValue)
     for _, slot in ipairs(slots) do
         local text = getValue(slot.key)
+        font:DrawStringScaled(tostring(text), origin.X + slot.pos.X, origin.Y + slot.pos.Y, COUNTER_SCALE, COUNTER_SCALE, COUNTER_COLOR, 0, true)
         font:DrawStringScaled(tostring(text), origin.X + slot.pos.X, origin.Y + slot.pos.Y, COUNTER_SCALE, COUNTER_SCALE, COUNTER_COLOR, 0, true)
     end
 end
@@ -92,8 +98,10 @@ function Icons.draw(entries, origin, showCheckmarks)
                 icon.spr.Rotation = e.rot or 0
                 
                 -- shadow
-                icon.spr.Color = SHADOW_COLOR
-                icon.spr:Render(pos + Vector(1, 1.5))
+                if not e.noShadow then
+                    icon.spr.Color = SHADOW_COLOR
+                    icon.spr:Render(pos + Vector(1, 1.5))
+                end
 
                 --outline
                 icon.spr.Color = OUTLINE_COLOR

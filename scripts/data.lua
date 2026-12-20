@@ -5,7 +5,12 @@ Data.shared = {
     { id = CollectibleType.COLLECTIBLE_MEGA_MUSH, pos = Vector(214, 262), scale = 0.5 },
     { id = CollectibleType.COLLECTIBLE_DEATH_CERTIFICATE, pos = Vector(265, 262), scale = 0.5 }
 }
-
+Data.dailys = {
+    { gfx = "gfx/ui/unlocks reminder/icons/other/dailypaper.png", pos = Vector(42, -205), scale = 1, size = 128, noShadow = true },
+    { id = CollectibleType.COLLECTIBLE_BROKEN_MODEM, pos = Vector(25, -205), scale = 0.5 },
+    { trinket = TrinketType.TRINKET_CRACKED_CROWN, pos = Vector(50, -207), scale = 0.5 },
+    { gfx = "gfx/ui/unlocks reminder/icons/other/dedication.png", achievement = Achievement.HORF, pos = Vector(72, -205), scale = 0.5 },
+}
 Data.unlocks = { --default
     [PlayerType.PLAYER_ISAAC] = {
         { id = CollectibleType.COLLECTIBLE_D_INFINITY, pos = Vector(122, 202), scale = 0.75 }, --delirium

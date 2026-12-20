@@ -14,12 +14,6 @@ local MARKS = {
     CompletionType.MOMS_HEART, CompletionType.ISAAC, CompletionType.SATAN, CompletionType.BOSS_RUSH, CompletionType.BLUE_BABY, CompletionType.LAMB, CompletionType.MEGA_SATAN, CompletionType.HUSH, CompletionType.ULTRA_GREEDIER, CompletionType.DELIRIUM, CompletionType.MOTHER, CompletionType.BEAST
 }
 
-
-local COUNTERS = {
-    megablast = { chars = CHARS, marks = { CompletionType.MEGA_SATAN }, minDiff = 1 },
-    megamush = { chars = CHARS, marks = MARKS, minDiff = 2},
-    deathcertificate = { chars = ALL_CHARS, marks = MARKS, minDiff = 2 }
-}
 local RESULTS = {}
 
 local function counter(def)
@@ -34,10 +28,29 @@ local function counter(def)
 end
 
 function Counters.refresh()
+    --global unlocks counter
+    local COUNTERS = {
+    megablast = { chars = CHARS, marks = { CompletionType.MEGA_SATAN }, minDiff = 1 },
+    megamush = { chars = CHARS, marks = MARKS, minDiff = 2},
+    deathcertificate = { chars = ALL_CHARS, marks = MARKS, minDiff = 2 }
+}
     for name, def in pairs(COUNTERS) do
         local done, need = counter(def)
         RESULTS[name] = done .. "/" .. need
     end
+
+    --dailys counter
+    local DAILYS = {
+    dailysWon = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_WON), need = 7 },
+    dailysStreak = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_STREAK), need = 5 },
+    dailysPlayed = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_PLAYED), need = 31 },
+}
+    for name, def in pairs(DAILYS) do
+        RESULTS[name] = def.done .. "/" .. def.need
+    end
+
+    --greed machine counter
+    RESULTS["greedMachine"] = "Machine: " .. Isaac.GetPersistentGameData():GetEventCounter(EventCounter.GREED_DONATION_MACHINE_COUNTER)
 end
 function Counters.get(name)
     return RESULTS[name] or "?"

@@ -6,10 +6,11 @@ local TAB_ID = "URRWindow"
 
 local CHECKBOX_CHECKMARKS_ID = "showCheckmarks"
 local CHECKBOX_GREEDUNLOCKS_ID = "showGreedUnlocks"
-local CHECKBOX_UNLOCKS_ID = "showUnlocks"
+local CHECKBOX_UNLOCKS_ID = "showUnlocks" --debug
 local CHECKBOX_MARKS_ID = "showMarks"
 local CHECKBOX_NAMES_ID = "showNames"
 local CHECKBOX_SHAREDUNLOCKS_ID = "showCounters"
+local CHECKBOX_DAILYSUNLOCKS_ID = "showDailys"
 local SLIDER_MARKS_ALPHA = "marksOpacity"
 local SLIDER_NAMES_ALPHA = "namesOpacity"
 
@@ -64,6 +65,11 @@ function Menu.init(settings, onChange)
     end, settings.showCounters)
     ImGui.SetHelpmarker(CHECKBOX_SHAREDUNLOCKS_ID, "Toggle the visibility of Mega Blast, Mega Mush, and Death Certificate counters.")
 
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_DAILYSUNLOCKS_ID, "Show counters for daily run unlocks", function (newVal)
+        settings.showDailys = newVal
+        onChange()
+    end, settings.showDailys)
+    ImGui.SetHelpmarker(CHECKBOX_DAILYSUNLOCKS_ID, "Toggle the visibility of daily run counters on main menu.")
 
     --[[ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks (legacy, debug)", function (newVal)
         settings.showUnlocks = newVal

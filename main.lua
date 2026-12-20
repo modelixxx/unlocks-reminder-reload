@@ -21,10 +21,18 @@ local LAYERS = {
 }
 local SPRITE_GETTERS = { "GetBigCharPageSprite", "GetGreedDecoSprite" }
 local COUNTER_ITEMS = {
-     { key = "megablast",         pos = Vector(178, 258) },
-     { key = "megamush",          pos = Vector(223, 258) },
-     { key = "deathcertificate",   pos = Vector(272, 258) },
+     { key = "megablast",         pos = Vector(178, 256) },
+     { key = "megamush",          pos = Vector(223, 256) },
+     { key = "deathcertificate",   pos = Vector(272, 256) },
     }
+local COUNTER_DAILYS = {
+    { key = "dailysWon", pos = Vector(23, -208) },
+    { key = "dailysStreak", pos = Vector(48, -208) },
+    { key = "dailysPlayed", pos = Vector(72, -208) },
+}
+local COUNTER_GREED = {
+    { key = "greedMachine", pos = Vector(406, 10) }
+}
 
 local countersDirty = true
 local lastMenu = nil
@@ -54,19 +62,32 @@ Menu.init(settings, requestSave)
 mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _, pos)
     if CharacterMenu.GetActiveStatus() ~= CharacterMenuStatus.DEFAULT then return end
     local list = Data.unlocks[CharacterMenu.GetSelectedCharacterPlayerType()]
-    if not list then return end
+    local diff = CharacterMenu.GetDifficulty()
+
+    if countersDirty then
+        Counters.refresh()
+        countersDirty = false
+    end
 
     --Tuner.update(list) --debug tool for unlocks aligning
 
-    if settings.showCounters then
-        if countersDirty then
-            Counters.refresh()
-            countersDirty = false
-        end
+    if settings.showCounters then 
         Icons.counters(COUNTER_ITEMS, pos, Counters.get)
         Icons.draw(Data.shared, pos, settings.showCheckmarks)
     end
-    Icons.draw(list, pos, settings.showCheckmarks)
+
+    if settings.showDailys then
+        Icons.draw(Data.dailys, pos, settings.showCheckmarks)
+        Icons.counters(COUNTER_DAILYS, pos, Counters.get)
+    end
+
+    if settings.showGreedUnlocks and (diff == 2 or diff == 3) then
+        Icons.counters(COUNTER_GREED, pos, Counters.get)
+    end
+
+    if list then
+        Icons.draw(list, pos, settings.showCheckmarks)
+    end
     Overlay.draw(CharacterMenu.GetBigCharPageSprite(), pos, LAYERS, settings)
 end)
 

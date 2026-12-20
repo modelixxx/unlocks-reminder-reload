@@ -9,6 +9,7 @@ local DEFAULTS = {
     showMarks = true,
     showNames = true,
     showCounters = true,
+    showDailys = true,
     unlocksAlpha = 1.0,
     marksAlpha = 1.0,
     namesAlpha = 1.0,
