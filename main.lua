@@ -6,12 +6,14 @@ if not REPENTOGON then
 end
 
 local LAYERS = {
+    {        id = 22, setting = "showGreedUnlocks" },
     {        id = 21, setting = "showUnlocks", alpha = "unlocksAlpha",    },
     {        id = 24, setting = "showMarks", alpha = "marksAlpha",    },
     {        id = 25, setting = "showNames", alpha = "namesAlpha",    }
 }
 local SPRITE_GETTERS = { "GetBigCharPageSprite", "GetGreedDecoSprite" }
 
+local Tuner = include("scripts.tuner")
 local Settings = include("scripts.settings")
 local settings = Settings.load(mod)
 local saveTimer = 0
@@ -36,7 +38,8 @@ mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _
     if CharacterMenu.GetActiveStatus() ~= CharacterMenuStatus.DEFAULT then return end
     local list = Data.unlocks[CharacterMenu.GetSelectedCharacterPlayerType()]
     if not list then return end
-    Icons.draw(list, pos)
+    Tuner.update(list)
+    Icons.draw(list, pos, settings.showCheckmarks)
     Overlay.draw(CharacterMenu.GetBigCharPageSprite(), pos, LAYERS, settings)
 end)
 
@@ -50,8 +53,11 @@ local function applyLayers(getterName)
     for _, layer in ipairs(LAYERS) do
         local l = spr:GetLayer(layer.id)
         if l then
-            local a = settings[layer.setting] and tonumber(settings[layer.alpha]) or 0
-            l:SetColor(Color(1, 1, 1, 0))
+            local a = 0
+            if settings[layer.setting] then
+                a = layer.alpha and tonumber(settings[layer.alpha]) or 1
+            end
+            l:SetColor(Color(1, 1, 1, a))
         end
     end
 end

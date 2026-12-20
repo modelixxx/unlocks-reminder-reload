@@ -3,6 +3,9 @@ local Menu = {}
 local MENU_ID = "URRMenu"
 local ELEM_ID = "URRElem"
 local TAB_ID = "URRWindow"
+
+local CHECKBOX_CHECKMARKS_ID = "showCheckmarks"
+local CHECKBOX_GREEDUNLOCKS_ID = "showGreedUnlocks"
 local CHECKBOX_UNLOCKS_ID = "showUnlocks"
 local CHECKBOX_MARKS_ID = "showMarks"
 local CHECKBOX_NAMES_ID = "showNames"
@@ -24,7 +27,6 @@ function Menu.init(settings, onChange)
         onChange()
     end, settings.showMarks)
     ImGui.SetHelpmarker(CHECKBOX_MARKS_ID, "Toggle the visibility of destination marks hints.")
-
     ImGui.AddCheckbox(TAB_ID, CHECKBOX_NAMES_ID, "Show unlock names", function (newVal)
         settings.showNames = newVal
         onChange()
@@ -36,16 +38,30 @@ function Menu.init(settings, onChange)
         onChange()
     end, settings.marksAlpha, 0, 1, "%.2f")
     ImGui.SetHelpmarker(SLIDER_MARKS_ALPHA, "Opacity of destination marks hints")
-
     ImGui.AddSliderFloat(TAB_ID, SLIDER_NAMES_ALPHA, "Unlock names opacity", function(newVal)
         settings.namesAlpha = newVal
         onChange()
     end, settings.namesAlpha, 0, 1, "%.2f")
     ImGui.SetHelpmarker(SLIDER_NAMES_ALPHA, "Opacity of unlock names (cards and other misc)")
 
-    ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks", function (newVal)
-        settings.showUnlocks = newVal
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_GREEDUNLOCKS_ID, "Show Greed mode machine unlocks", function (newVal)
+        settings.showGreedUnlocks = newVal
         onChange()
+    end, settings.showGreedUnlocks)
+    ImGui.SetHelpmarker(CHECKBOX_GREEDUNLOCKS_ID, "Toggle the visibility of greed machine unlocks when it's chosen as difficulty.")
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_CHECKMARKS_ID, "Show checkmark on completed unlocks", function (newVal)
+        settings.showCheckmarks = newVal
+        onChange()
+    end, settings.showCheckmarks)
+    ImGui.SetHelpmarker(CHECKBOX_CHECKMARKS_ID, "Toggle the visibility of checkmarks on obtained unlocks.")
+
+
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks (legacy, debug)", function (newVal)
+        settings.showUnlocks = newVal
+        onChange()  
     end, settings.showUnlocks)
 end
 

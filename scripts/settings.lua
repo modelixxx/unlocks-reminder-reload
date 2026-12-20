@@ -3,7 +3,9 @@ local json = require("json")
 local Settings = {}
 
 local DEFAULTS = {
-    showUnlocks = true,
+    showCheckmarks = true,
+    showGreedUnlocks = true,
+    showUnlocks = false,
     showMarks = true,
     showNames = true,
     unlocksAlpha = 1.0,
