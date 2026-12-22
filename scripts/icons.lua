@@ -5,9 +5,21 @@ local TEMPLATES = {
     [128] = "gfx/ui/unlocks reminder/icon_128.anm2",
 }
 local cache = {}
+local state = {}
+local version = 1
 local check
 local font = Font()
 font:Load("font/luaminioutlined.fnt")
+
+local O = 0.5
+local SHADOW_OFFSET = Vector(1, 1.5)
+local OUTLINE_OFFSETS = {
+    Vector(-O, 0),
+    Vector( O, 0),
+    Vector( 0, -O),
+    Vector( 0,  O),
+}
+local CHECK_SCALE = Vector(0.3, 0.3)
 
 local CHECK_COLOR = Color(1,1,1,0.7)
 
@@ -16,21 +28,56 @@ local COUNTER_SCALE = 1
 
 local SHADOW_COLOR = Color(0, 0, 0, 0.35)
 local OUTLINE_COLOR = Color(1, 1, 1, 0.2); OUTLINE_COLOR:SetColorize(1, 1, 1, 1)
-local UNLOCKED_COLOR = Color(0.7, 0.7, 0.7, 0.5); UNLOCKED_COLOR:SetColorize(0.6, 0.6, 0.6, 1)
+local UNLOCKED_STYLES = {
+    black = {
+        r = 0.7, g = 0.7, b = 0.7, a = 1,
+        colorize = { 0.5, 0.5, 0.5, 1 }
+    },
+    ghost = {
+        r = 1, g = 1, b = 1, a = 0.1,
+        colorize = { 0.1, 0.1, 0.1, 1 }
+    },
+    green = {
+        r = 0, g = 1, b = 0, a = 0.85,
+        colorize = { 0.2, 1, 0.2, 1 },
+    },
+    sepia = {
+        r = 1, g = 0.95, b = 0.75, a = 1,
+        colorize = { 0.55, 0.4, 0.4, 1 },
+    },
+    hidden = {
+        hide = true,
+    },
+    none = {
+        r = 1, g = 1, b = 1, a = 1,
+    }
+}
+for _, s in pairs(UNLOCKED_STYLES) do
+    if not s.hide then
+        local c = Color(s.r, s.g, s.b, s.a)
+        if s.colorize then
+            c:SetColorize(s.colorize[1], s.colorize[2], s.colorize[3], s.colorize[4])
+        end
+        s.color = c
+    end
+end
 local LOCKED_COLOR = Color(1, 1, 1, 1)
 
+function Icons.invalidate()
+    version = version + 1
+    state = {}
+end
 
 function Icons.counters(slots, origin, getValue)
     for _, slot in ipairs(slots) do
         local text = getValue(slot.key)
-        font:DrawStringScaled(tostring(text), origin.X + slot.pos.X, origin.Y + slot.pos.Y, COUNTER_SCALE, COUNTER_SCALE, COUNTER_COLOR, 0, true)
         font:DrawStringScaled(tostring(text), origin.X + slot.pos.X, origin.Y + slot.pos.Y, COUNTER_SCALE, COUNTER_SCALE, COUNTER_COLOR, 0, true)
     end
 end
 
 local function makeFromPng(gfxPath, size)
     local spr = Sprite()
-    spr:Load(TEMPLATES[size or 32], true)
+    spr:Load(TEMPLATES[size] or TEMPLATES[32], true)
     spr:ReplaceSpritesheet(0, gfxPath)
     spr:LoadGraphics()
     spr:SetFrame("Idle", 0)
@@ -72,7 +119,55 @@ local function keyOf(e)
     return nil
 end
 
-function Icons.draw(entries, origin, showCheckmarks)
+local MARK_GROUPS = {
+    all = {
+        CompletionType.MOMS_HEART,
+        CompletionType.ISAAC,
+        CompletionType.SATAN,
+        CompletionType.BOSS_RUSH,
+        CompletionType.BLUE_BABY,
+        CompletionType.LAMB,
+        CompletionType.MEGA_SATAN,
+        CompletionType.ULTRA_GREED,
+        CompletionType.HUSH,
+        CompletionType.ULTRA_GREEDIER,
+        CompletionType.DELIRIUM,
+        CompletionType.MOTHER,
+        CompletionType.BEAST,
+    },
+    tainted_four = {
+        CompletionType.ISAAC,
+        CompletionType.SATAN,
+        CompletionType.BLUE_BABY,
+        CompletionType.LAMB,
+    },
+    tainted_duo = {
+        CompletionType.BOSS_RUSH,
+        CompletionType.HUSH,
+    },
+}
+
+local function checkMark(playerType, mark)
+    local t = type(mark)
+    if t == "number" then
+        return (Isaac.GetCompletionMark(playerType, mark) or 0) >= 1
+    end
+
+    local group = (t == "string" and MARK_GROUPS[mark]) or (t == "table" and mark)
+    if not group or #group == 0 then
+        Isaac.DebugString("[URR] unknown mark: " .. tostring(mark))
+        return false
+    end
+
+    for _, m in ipairs(group) do
+        if type(m) ~= "number" or (Isaac.GetCompletionMark(playerType, m) or 0) < 1 then
+            return false
+        end
+    end
+    return true
+end
+
+function Icons.draw(entries, origin, showCheckmarks, settings, playerType)
     for _, e in ipairs(entries) do
         local key = keyOf(e)
         if key then
@@ -82,16 +177,33 @@ function Icons.draw(entries, origin, showCheckmarks)
                 cache[key] = icon
             end
 
-            if icon and not e.hidden then
+            local visible = not e.hidden
+            if visible and e.setting and settings then
+                visible = settings[e.setting] == true
+            end
+
+            if icon and visible then
+                
+                local n = state[e]
                 local unlocked = false
-                if icon.cfg then
-                    unlocked = icon.cfg:IsAvailable()
-                elseif e.achievement then
-                    unlocked = Isaac.GetPersistentGameData():Unlocked(e.achievement)
-                elseif e.isUnlocked then
-                    unlocked = e.isUnlocked()
-                end
- 
+                if n == nil or n.ver ~= version then
+                    if e.achievement then
+                        unlocked = Isaac.GetPersistentGameData():Unlocked(e.achievement)
+                    elseif icon.cfg and icon.cfg.AchievementID and icon.cfg.AchievementID > 0 then
+                        unlocked = icon.cfg:IsAvailable()
+                    elseif e.isUnlocked then
+                        unlocked = e.isUnlocked()
+                    elseif e.mark and playerType then
+                        unlocked = checkMark(playerType, e.mark)
+                    end
+                    state[e] = { value = unlocked, ver = version }
+                else unlocked = n.value end
+
+                local style = UNLOCKED_STYLES[settings and settings.fadeStyle] or UNLOCKED_STYLES.black
+                if not (unlocked and style.hide) then
+
+                local a = (e.alpha and settings and tonumber(settings[e.alpha])) or 1
+                if a > 0 then
                 local s = e.scale or 1
                 local pos = origin + e.pos
                 icon.spr.Scale = Vector(s, s)
@@ -99,29 +211,47 @@ function Icons.draw(entries, origin, showCheckmarks)
                 
                 -- shadow
                 if not e.noShadow then
-                    icon.spr.Color = SHADOW_COLOR
-                    icon.spr:Render(pos + Vector(1, 1.5))
+                    icon.spr.Color = (a < 1) and Color(0, 0, 0, 0.35 * a) or SHADOW_COLOR
+                    icon.spr:Render(pos + SHADOW_OFFSET)
                 end
 
                 --outline
-                icon.spr.Color = OUTLINE_COLOR
-                local o = 0.5 --outline thiccness
-                icon.spr:Render(pos + Vector(-o, 0))
-                icon.spr:Render(pos + Vector( o, 0))
-                icon.spr:Render(pos + Vector( 0, -o))
-                icon.spr:Render(pos + Vector( 0,  o))
+                if a < 1 then
+                    local out = Color(1, 1, 1, 0.2 * a)
+                    out:SetColorize(1, 1, 1, 1)
+                    icon.spr.Color = out
+                else
+                    icon.spr.Color = OUTLINE_COLOR
+                end
+                local o = 0.5 -- outline thickness
+                for _, off in ipairs(OUTLINE_OFFSETS) do icon.spr:Render(pos + off) end
 
                 --fading out
-                icon.spr.Color = unlocked and UNLOCKED_COLOR or LOCKED_COLOR
+                local c
+                if unlocked then
+                    if a < 1 then
+                        c = Color(style.r, style.g, style.b, style.a * a)
+                        if style.colorize then
+                            c:SetColorize(style.colorize[1], style.colorize[2], style.colorize[3], style.colorize[4])
+                        end
+                    else
+                        c = style.color
+                    end
+                else
+                    c = (a < 1) and Color(LOCKED_COLOR.R, LOCKED_COLOR.G, LOCKED_COLOR.B, LOCKED_COLOR.A * a) or LOCKED_COLOR
+                end
+                icon.spr.Color = c
                 icon.spr:Render(pos)
-                
+
                 --checkmarks
                 if unlocked and showCheckmarks then
                     check = check or makeFromPng("gfx/ui/unlocks reminder/icons/urdoneit.png")
-                    check.Scale = Vector(0.3, 0.3)
-                    check.Color = CHECK_COLOR
+                    check.Scale = CHECK_SCALE
+                    check.Color = (a < 1) and Color(1, 1, 1, 0.7 * a) or CHECK_COLOR
                     check:Render(pos)
                 end
+            end
+            end
             end
         end
     end

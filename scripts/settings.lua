@@ -3,6 +3,7 @@ local json = require("json")
 local Settings = {}
 
 local DEFAULTS = {
+    fadeStyle = "black",
     showCheckmarks = true,
     showGreedUnlocks = true,
     showUnlocks = false,

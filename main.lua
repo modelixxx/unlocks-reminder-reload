@@ -12,6 +12,7 @@ local Tuner = include("scripts.tuner")
 local Settings = include("scripts.settings")
 local Menu = include("scripts.config")
 local Counters = include("scripts.counters")
+local ModSupport = include("scripts.modsupport")
 
 local LAYERS = {
     {        id = 22, setting = "showGreedUnlocks" },
@@ -19,6 +20,7 @@ local LAYERS = {
     {        id = 24, setting = "showMarks", alpha = "marksAlpha",    },
     {        id = 25, setting = "showNames", alpha = "namesAlpha",    }
 }
+local HIDE_FOR_MODDED = { [24] = true, [25] = true }
 local SPRITE_GETTERS = { "GetBigCharPageSprite", "GetGreedDecoSprite" }
 local COUNTER_ITEMS = {
      { key = "megablast",         pos = Vector(178, 256) },
@@ -37,13 +39,6 @@ local COUNTER_GREED = {
 local countersDirty = true
 local lastMenu = nil
 
-mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, function()
-    countersDirty = true
-end)
-mod:AddCallback(ModCallbacks.MC_PRE_GAME_EXIT, function()
-    countersDirty = true
-end)
-
 local settings = Settings.load(mod)
 local saveTimer = 0
 local function requestSave() saveTimer = 60 end
@@ -61,9 +56,12 @@ Menu.init(settings, requestSave)
 
 mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _, pos)
     if CharacterMenu.GetActiveStatus() ~= CharacterMenuStatus.DEFAULT then return end
+    local playerType = CharacterMenu.GetSelectedCharacterPlayerType()
     local list = Data.unlocks[CharacterMenu.GetSelectedCharacterPlayerType()]
     local diff = CharacterMenu.GetDifficulty()
 
+    Icons.draw(Data.paper, pos, false)
+    
     if countersDirty then
         Counters.refresh()
         countersDirty = false
@@ -73,11 +71,11 @@ mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _
 
     if settings.showCounters then 
         Icons.counters(COUNTER_ITEMS, pos, Counters.get)
-        Icons.draw(Data.shared, pos, settings.showCheckmarks)
+        Icons.draw(Data.shared, pos, settings.showCheckmarks, settings)
     end
 
     if settings.showDailys then
-        Icons.draw(Data.dailys, pos, settings.showCheckmarks)
+        Icons.draw(Data.dailys, pos, settings.showCheckmarks, settings)
         Icons.counters(COUNTER_DAILYS, pos, Counters.get)
     end
 
@@ -86,39 +84,69 @@ mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _
     end
 
     if list then
-        Icons.draw(list, pos, settings.showCheckmarks)
+        Icons.draw(list, pos, settings.showCheckmarks, settings, playerType)
     end
-    Overlay.draw(CharacterMenu.GetBigCharPageSprite(), pos, LAYERS, settings)
+    
+    local hiddenLayers = ModSupport.isModded(playerType) and HIDE_FOR_MODDED or nil
+    Overlay.draw(CharacterMenu.GetBigCharPageSprite(), pos, LAYERS, settings, hiddenLayers)
 end)
 
---local Tests = include("scripts.tests")
---Tests.dumpLayers(mod)
+local function applyLayers(getterName, activeMenu)
+    if activeMenu == MainMenuType.CHARACTER then
+        local spr = CharacterMenu[getterName]()
+        if not spr then return end
 
-local function applyLayers(getterName)
-    local spr = CharacterMenu[getterName]()
-    if not spr then return end
+        local isModded = ModSupport.isModded(CharacterMenu.GetSelectedCharacterPlayerType())
 
-    for _, layer in ipairs(LAYERS) do
-        local l = spr:GetLayer(layer.id)
-        if l then
-            local a = 0
-            if settings[layer.setting] then
-                a = layer.alpha and tonumber(settings[layer.alpha]) or 1
+        for _, layer in ipairs(LAYERS) do
+            local l = spr:GetLayer(layer.id)
+            if l then
+                local a = 0
+                if not (isModded and HIDE_FOR_MODDED[layer.id]) and settings[layer.setting] then
+                    a = layer.alpha and tonumber(settings[layer.alpha]) or 1
+                end
+                l:SetColor(Overlay.getAlphaColor(a))
             end
-            l:SetColor(Color(1, 1, 1, a))
         end
     end
 end
 
 mod:AddCallback(ModCallbacks.MC_MAIN_MENU_RENDER, function()
-    --update counter on save swap
     local activeMenu = MenuManager.GetActiveMenu()
-    if activeMenu == MainMenuType.SAVES then
-        countersDirty = true
+    if activeMenu ~= lastMenu then
+        if lastMenu == MainMenuType.SAVES then
+            Icons.invalidate()
+            countersDirty = true
+        end
+        lastMenu = activeMenu
     end
-    lastMenu = activeMenu
-    
+
     for _, name in ipairs(SPRITE_GETTERS) do
-        applyLayers(name)
+        applyLayers(name, activeMenu)
     end
 end)
+
+mod:AddCallback(ModCallbacks.MC_POST_ACHIEVEMENT_UNLOCK, function(_)
+    countersDirty = true
+    Icons.invalidate()
+end)
+mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, function()
+    countersDirty = true
+end)
+mod:AddCallback(ModCallbacks.MC_PRE_GAME_EXIT, function()
+    countersDirty = true
+    Icons.invalidate()
+end)
+mod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function(_)
+    ModSupport.resolve(Data.unlocks)
+end)
+
+UnlocksReminderAPI = {
+    VERSION = 1,
+    Shared = ModSupport.SHARED,
+    AddPack = function(pack)
+        if type(pack) == "table" and pack.entries then
+            ModSupport.addPack(pack)
+        end
+    end
+}

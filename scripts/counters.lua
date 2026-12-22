@@ -13,6 +13,16 @@ for _, c in ipairs(TAINTED_CHARS) do ALL_CHARS[#ALL_CHARS + 1] = c end
 local MARKS = {
     CompletionType.MOMS_HEART, CompletionType.ISAAC, CompletionType.SATAN, CompletionType.BOSS_RUSH, CompletionType.BLUE_BABY, CompletionType.LAMB, CompletionType.MEGA_SATAN, CompletionType.HUSH, CompletionType.ULTRA_GREEDIER, CompletionType.DELIRIUM, CompletionType.MOTHER, CompletionType.BEAST
 }
+local COUNTERS = {
+    megablast = { chars = CHARS, marks = { CompletionType.MEGA_SATAN }, minDiff = 1 },
+    megamush = { chars = CHARS, marks = MARKS, minDiff = 2},
+    deathcertificate = { chars = ALL_CHARS, marks = MARKS, minDiff = 2 }
+}
+local DAILYS = {
+    dailysWon = { event = EventCounter.DAILYS_WON, need = 7 },
+    dailysStreak = { event = EventCounter.DAILYS_STREAK, need = 5 },
+    dailysPlayed = { event = EventCounter.DAILYS_PLAYED, need = 31 },
+}
 
 local RESULTS = {}
 
@@ -29,28 +39,19 @@ end
 
 function Counters.refresh()
     --global unlocks counter
-    local COUNTERS = {
-    megablast = { chars = CHARS, marks = { CompletionType.MEGA_SATAN }, minDiff = 1 },
-    megamush = { chars = CHARS, marks = MARKS, minDiff = 2},
-    deathcertificate = { chars = ALL_CHARS, marks = MARKS, minDiff = 2 }
-}
     for name, def in pairs(COUNTERS) do
         local done, need = counter(def)
         RESULTS[name] = done .. "/" .. need
     end
 
     --dailys counter
-    local DAILYS = {
-    dailysWon = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_WON), need = 7 },
-    dailysStreak = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_STREAK), need = 5 },
-    dailysPlayed = { done = Isaac.GetPersistentGameData():GetEventCounter(EventCounter.DAILYS_PLAYED), need = 31 },
-}
+    local pgd = Isaac.GetPersistentGameData()
     for name, def in pairs(DAILYS) do
-        RESULTS[name] = def.done .. "/" .. def.need
+        RESULTS[name] = pgd:GetEventCounter(def.event) .. "/" .. def.need
     end
 
     --greed machine counter
-    RESULTS["greedMachine"] = "Machine: " .. Isaac.GetPersistentGameData():GetEventCounter(EventCounter.GREED_DONATION_MACHINE_COUNTER)
+    RESULTS["greedMachine"] = "Machine: " .. pgd:GetEventCounter(EventCounter.GREED_DONATION_MACHINE_COUNTER)
 end
 function Counters.get(name)
     return RESULTS[name] or "?"

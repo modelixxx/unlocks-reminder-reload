@@ -1,5 +1,8 @@
 local Data = {}
 
+Data.paper = {
+    { gfx = "gfx/ui/main menu/sheet.png", size = 128, pos = Vector(132, 250), scale = 0.85, noShadow = true },
+}
 Data.shared = {
     { id = CollectibleType.COLLECTIBLE_MEGA_BLAST, pos = Vector(170, 261), scale = 0.5 },
     { id = CollectibleType.COLLECTIBLE_MEGA_MUSH, pos = Vector(214, 262), scale = 0.5 },
@@ -113,7 +116,7 @@ Data.unlocks = { --default
         { id = CollectibleType.COLLECTIBLE_BLOODY_GUST, pos = Vector(107.0, 246.0), scale = 0.55 }, --mother
         { id = CollectibleType.COLLECTIBLE_EMPTY_HEART, pos = Vector(120.0, 250.0), scale = 0.6 }, --beast
         { gfx = "gfx/ui/unlocks reminder/icons/babies/fightingbaby.png", achievement = Achievement.FIGHTING_BABY, pos = Vector(99.0, 211.0), scale = 0.55 }, --moms heart
-        { gfx = "gfx/ui/unlocks reminder/icons/babies/lilbaby.png", achievement = Achievement.RAGE_BABY, pos = Vector(131.0, 234.0), scale = 0.6 }, --mega satan
+        { gfx = "gfx/ui/unlocks reminder/icons/babies/ragebaby.png", achievement = Achievement.RAGE_BABY, pos = Vector(131.0, 234.0), scale = 0.6 }, --mega satan
         { id = CollectibleType.COLLECTIBLE_LUSTY_BLOOD, pos = Vector(136.0, 211.0), scale = 0.5 }, --greed
         { trinket = TrinketType.TRINKET_STEM_CELL, pos = Vector(140.0, 220.0), scale = 0.5 }, --greedier
     },
@@ -176,7 +179,8 @@ Data.unlocks = { --default
         { gfx = "gfx/ui/unlocks reminder/icons/babies/whitebaby.png", achievement = Achievement.WHITE_BABY, pos = Vector(131.0, 234.0), scale = 0.6 }, --mega satan
         { id = CollectibleType.COLLECTIBLE_ZODIAC, pos = Vector(136.0, 211.0), scale = 0.5 }, --greed
         { id = CollectibleType.COLLECTIBLE_DADS_LOST_COIN, pos = Vector(140.0, 220.0), scale = 0.5 }, --greedier
-        { gfx = "gfx/ui/unlocks reminder/icons/other/godhead.png", size = 64, achievement = Achievement.GODHEAD, pos = Vector(141.0, 253.0), scale = 0.4 }, --all
+        { gfx = "gfx/ui/unlocks reminder/icons/other/fullcompletepaper.png", size = 128, achievement = Achievement.GODHEAD, pos = Vector(148.0, 237.0), scale = 0.3 }, --all
+        { id = CollectibleType.COLLECTIBLE_GODHEAD, pos = Vector(148.0, 237.0), scale = 0.5, rot = -10 }, --all
     },
     [PlayerType.PLAYER_LILITH] = {
         { id = CollectibleType.COLLECTIBLE_EUTHANASIA, pos = Vector(122, 201), scale = 0.7 }, --delirium

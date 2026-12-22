@@ -1,26 +1,36 @@
 local Menu = {}
 
+local FADE_KEYS   = { "black", "ghost", "green", "sepia", "hidden", "none" }
+local FADE_LABELS = { "Black", "Ghost", "Green", "Sepia", "Hidden", "None" }
+
+local function indexOf(tbl, val)
+    for i, v in ipairs(tbl) do
+        if v == val then return i - 1 end -- в ImGui индексы с 0!
+    end
+    return 0
+end
+
 local MENU_ID = "URRMenu"
 local ELEM_ID = "URRElem"
 local TAB_ID = "URRWindow"
 
-local CHECKBOX_CHECKMARKS_ID = "showCheckmarks"
-local CHECKBOX_GREEDUNLOCKS_ID = "showGreedUnlocks"
-local CHECKBOX_UNLOCKS_ID = "showUnlocks" --debug
-local CHECKBOX_MARKS_ID = "showMarks"
-local CHECKBOX_NAMES_ID = "showNames"
-local CHECKBOX_SHAREDUNLOCKS_ID = "showCounters"
-local CHECKBOX_DAILYSUNLOCKS_ID = "showDailys"
-local SLIDER_MARKS_ALPHA = "marksOpacity"
-local SLIDER_NAMES_ALPHA = "namesOpacity"
+local CHECKBOX_CHECKMARKS_ID = "URR_showCheckmarks"
+local CHECKBOX_GREEDUNLOCKS_ID = "URR_showGreedUnlocks"
+local CHECKBOX_MARKS_ID = "URR_showMarks"
+local CHECKBOX_NAMES_ID = "URR_showNames"
+local CHECKBOX_SHAREDUNLOCKS_ID = "URR_showCounters"
+local CHECKBOX_DAILYSUNLOCKS_ID = "URR_showDailys"
+local SLIDER_MARKS_ALPHA = "URR_marksOpacity"
+local SLIDER_NAMES_ALPHA = "URR_namesOpacity"
+local FADE_STYLE = "URR_fadeStyle"
 
 function Menu.init(settings, onChange)
     if ImGui.ElementExists(MENU_ID) then
         ImGui.RemoveMenu(MENU_ID)
      end
 
-    ImGui.CreateMenu(MENU_ID, "Unlocks Reminder Reload")
-    ImGui.AddElement(MENU_ID, ELEM_ID, ImGuiElement.MenuItem, "Config")
+    ImGui.CreateMenu(MENU_ID, "\u{f091} Unlocks Reminder Reload")
+    ImGui.AddElement(MENU_ID, ELEM_ID, ImGuiElement.MenuItem, "\u{f013} Config")
     ImGui.CreateWindow(TAB_ID, "Unlocks Reminder Reload Config")
     ImGui.LinkWindowToElement(TAB_ID, ELEM_ID)
 
@@ -71,10 +81,14 @@ function Menu.init(settings, onChange)
     end, settings.showDailys)
     ImGui.SetHelpmarker(CHECKBOX_DAILYSUNLOCKS_ID, "Toggle the visibility of daily run counters on main menu.")
 
-    --[[ImGui.AddCheckbox(TAB_ID, CHECKBOX_UNLOCKS_ID, "Show unlocks (legacy, debug)", function (newVal)
-        settings.showUnlocks = newVal
-        onChange()  
-    end, settings.showUnlocks) ]]
+    ImGui.AddCombobox(TAB_ID, FADE_STYLE, "Unlocked icon style", function (index, val)
+        settings.fadeStyle = FADE_KEYS[index + 1] or "black"
+        onChange()
+    end,
+    FADE_LABELS,
+    indexOf(FADE_KEYS, settings.fadeStyle),
+    false
+)
 end
 
 return Menu
