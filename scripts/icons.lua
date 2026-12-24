@@ -84,6 +84,7 @@ local function makeFromPng(gfxPath, size)
     return spr
 end
 
+-- currently unused
 local function makeFromAnm2(anm2Path, anim, frame)
     local spr = Sprite()
     spr:Load(anm2Path, true)
@@ -188,13 +189,13 @@ function Icons.draw(entries, origin, showCheckmarks, settings, playerType)
                 local unlocked = false
                 if n == nil or n.ver ~= version then
                     if e.achievement then
-                        unlocked = Isaac.GetPersistentGameData():Unlocked(e.achievement)
+                        unlocked = Isaac.GetPersistentGameData():Unlocked(e.achievement) --via achievements.xml
                     elseif icon.cfg and icon.cfg.AchievementID and icon.cfg.AchievementID > 0 then
-                        unlocked = icon.cfg:IsAvailable()
+                        unlocked = icon.cfg:IsAvailable() --check if item is available to spawn
                     elseif e.isUnlocked then
-                        unlocked = e.isUnlocked()
+                        unlocked = e.isUnlocked() --custom unlocked, currently unused
                     elseif e.mark and playerType then
-                        unlocked = checkMark(playerType, e.mark)
+                        unlocked = checkMark(playerType, e.mark) --via completion mark(s)
                     end
                     state[e] = { value = unlocked, ver = version }
                 else unlocked = n.value end
