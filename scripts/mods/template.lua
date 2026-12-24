@@ -6,7 +6,7 @@ myMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function()
     if not UnlocksReminderAPI then return end
 
     local shared = UnlocksReminderAPI.Shared
-
+    ---@type URRCharacterPack[] --have urrapi_types.lua in your mod's folder for this to work. optional
     local CHARS = { --use it if you have more than 1 character (tainted included)
         -- default char template
         {
@@ -41,9 +41,9 @@ myMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function()
             tainted = true,
             entries = {
                 { item = "",   pos = Vector(122, 202), scale = 0.6 },--delirium
-                { trinket = "", marks = "tainted_four",  pos = Vector(114, 217), scale = 0.6 }, --isaac,bb,satan,lamb
+                { trinket = "", mark = "tainted_four",  pos = Vector(114, 217), scale = 0.6 }, --isaac,bb,satan,lamb
                 { gfx = "", size = 64, achievement = "ACHIEVEMENT_NAME",   pos = Vector(137, 211), scale = 0.3 },--greedier
-                { gfx = "", size = 64, marks = "tainted_duo",   pos = Vector(93.0, 238.0), scale = 0.2 },--bossrush,hush
+                { gfx = "", size = 64, mark = "tainted_duo",   pos = Vector(93.0, 238.0), scale = 0.2 },--bossrush,hush
                 { trinket = "",   pos = Vector(106.0, 246.0), scale = 0.6 },--mother
                 { item = "",   pos = Vector(120.0, 250.0), scale = 0.6 },--beast
                 { gfx = "", size = 128, achievement = "ACHIEVEMENT_NAME",   pos = Vector(133.0, 232.0), scale = 0.15 },--mega satan

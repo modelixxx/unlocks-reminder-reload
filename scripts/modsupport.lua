@@ -35,9 +35,12 @@ local resolvedUnlocks = nil
 local function resolvePack(pack, unlocks)
     if pack.mod and not isModLoaded(pack.mod) then return end
 
-    local playerType = pack.playerType or Isaac.GetPlayerTypeByName(pack.character, pack.tainted)
+    local playerType = pack.playerType
+    if not playerType and type(pack.character) == "string" then
+        playerType = Isaac.GetPlayerTypeByName(pack.character, pack.tainted == true)
+    end
     if not playerType or playerType == -1 then
-        Isaac.DebugString("[URR API] character not found: " .. tostring(pack.character))
+        Isaac.DebugString("[URR API] character not found: " .. tostring(pack.character or pack.playerType))
         return
     end
 

@@ -1,7 +1,7 @@
 ## You can add your own modded character's unlocks using the new Unlocks Reminder API. 
 To do so, register a pack inside some callback in your main.lua (MC_POST_MODS_LOADED (REPENTOGON callback) would be perfect for this)) (or you can play with other files too if you want to be cool).
 
-the example use is as follows:
+The example use is as follows:
 ```lua
 local myMod = RegisterMod("your awesome mod name", 1)
 
@@ -27,6 +27,7 @@ myMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function()
             .., pos = Vector(x, y) --the position of the unlock on the screen. so you wont be guessing, the approximate positions are written for you in the template.lua file, but you of course can and probably will modify them yourself.
             .., scale = s --the scale of the unlock. the best values for the best quality are divisible by 0.5 (0.5, 1.0). the others work too, but can look more smudged. test for yourself (the values close to being divisible by 0.5 work cool too (like 0.6, 0.45 etc.)).
             .., rot = r --not recommended to use, as the unlocks look really bad when rotated, with rare exceptions. default is 0.
+            size = 32 / 64 / 128 --used exclusively for gfx entries. the choice here simply depends on the gfx's size in pixels - if it's bigger than 32x32, use 64, bigger than 64x64, use 128, bigger than 128x128.. then what exactly are you trying to fit in there..?
 
             --with those parameters, you can already make your unlocks appear on the paper. just make yourself a rule - actives/passives - use item, trinket - use trinket, anything else - use gfx.
             --but for the full compatibility you gotta add achievement check. now this is the point where it depends on your unlocks implementation. refer to this:
@@ -48,5 +49,5 @@ myMod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function()
 end)
 ```
 
---you can check the mods folder to check the already implemented modded characters unlocks and to use the template.
---if you have any questions, don't be shy to share your issues/suggestions with me via github/steam/any other means you know.
+You can check the mods folder to check the already implemented modded characters unlocks and to use the template. There you can also find urrapi_types.lua - throw it into your mod's folder for the autocomplete and auto typos highlighting. It's optional though.
+If you have any questions, don't be shy to share your issues/suggestions with me via github/steam/any other means you know.
