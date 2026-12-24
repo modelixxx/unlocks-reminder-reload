@@ -8,6 +8,7 @@ The main function of the mod stays the same - displaying you the unlocks in the 
 - Thanks to that, now the mod will automatically show the unlocks you've unlocked as completed on the sheet.
 - Counters! Once scrapped feature in the original version of the mod, is now back better than it can be, with live counting of Greed donation machine, global (Death Cert., Mega Mush, Mega Blast) and daily (Dedication, Modem, Cracked Crown) unlocks!
 - Mod support is finally here!! After 2 long years of asking, it's actually here. Also featuring *experimental* API, which lets you add your own reminders to your characters! (more on this later)
+- 
   And the best of it all is - that it's highly customizable! Just press the ~ in the menu and click "Unlocks Reminder Reload", to access a moderate config list. Don't like the marks hint layer or want it more transparent? It's your command. Counters aren't for you? Then get rid of them! ~~We even added an option for rideable dragons counter!~~
 
 ## Currently supported mods
