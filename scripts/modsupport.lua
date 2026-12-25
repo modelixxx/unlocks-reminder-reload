@@ -106,6 +106,7 @@ local BUILTIN_MODS = {
 function ModSupport.resolve(unlocks)
     if resolved then return end
 
+    -- built in support
     for modName, path in pairs(BUILTIN_MODS) do
         if MODS[modName]() then
             include(path)(ModSupport, SHARED)
@@ -116,6 +117,7 @@ function ModSupport.resolve(unlocks)
     resolved = true
     resolvedUnlocks = unlocks
 
+    -- api
     for _, pack in ipairs(PACKS) do
         local ok, err = pcall(resolvePack, pack, unlocks)
         if not ok then

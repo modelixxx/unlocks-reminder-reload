@@ -1,4 +1,4 @@
---[[ debug tool for changing the unlocks position (does not save on reload! so only used for faster aligning for data.lua)
+--[[ debug tool for changing the unlocks position (does not save on reload! so only used for faster aligning for data.lua or modded)
 F10         turn the mode on/off
 N           next unlock
 J I K L     move the unlock (+1px or +5px w/leftshift)

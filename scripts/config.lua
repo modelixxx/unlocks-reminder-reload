@@ -5,7 +5,7 @@ local FADE_LABELS = { "Black", "Ghost", "Green", "Sepia", "Hidden", "None" }
 
 local function indexOf(tbl, val)
     for i, v in ipairs(tbl) do
-        if v == val then return i - 1 end -- в ImGui индексы с 0!
+        if v == val then return i - 1 end
     end
     return 0
 end

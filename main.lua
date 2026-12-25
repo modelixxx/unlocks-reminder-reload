@@ -1,7 +1,7 @@
 local mod = RegisterMod("Unlocks Reminder Reload", 1)
 
 if not REPENTOGON then
-    Isaac.DebugString("No REPENTOGON :steamsad:")
+    Isaac.DebugString("No REPENTOGON :(")
     return
 end
 
@@ -126,6 +126,7 @@ mod:AddCallback(ModCallbacks.MC_MAIN_MENU_RENDER, function()
     end
 end)
 
+-- refreshing block aka optimize your shit
 mod:AddCallback(ModCallbacks.MC_POST_ACHIEVEMENT_UNLOCK, function(_)
     countersDirty = true
     Icons.invalidate()

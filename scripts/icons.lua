@@ -63,6 +63,7 @@ for _, s in pairs(UNLOCKED_STYLES) do
 end
 local LOCKED_COLOR = Color(1, 1, 1, 1)
 
+-- refresh the state of the unlocks
 function Icons.invalidate()
     version = version + 1
     state = {}
@@ -92,31 +93,31 @@ local function makeFromAnm2(anm2Path, anim, frame)
     return spr
 end
 
-local function build(e)
-    if e.anm2 then
-        return { spr = makeFromAnm2(e.anm2, e.anim, e.frame) }
+local function build(entry)
+    if entry.anm2 then
+        return { spr = makeFromAnm2(entry.anm2, entry.anim, entry.frame) }
     end
-    if e.gfx then
-        return { spr = makeFromPng(e.gfx, e.size) }
+    if entry.gfx then
+        return { spr = makeFromPng(entry.gfx, entry.size) }
     end
-    if e.trinket then
-        local cfg = Isaac.GetItemConfig():GetTrinket(e.trinket)
+    if entry.trinket then
+        local cfg = Isaac.GetItemConfig():GetTrinket(entry.trinket)
         if not cfg then return nil end
         return { spr = makeFromPng(cfg.GfxFileName), cfg = cfg }
     end
-    if e.id then
-        local cfg = Isaac.GetItemConfig():GetCollectible(e.id)
+    if entry.id then
+        local cfg = Isaac.GetItemConfig():GetCollectible(entry.id)
         if not cfg then return nil end
         return { spr = makeFromPng(cfg.GfxFileName), cfg = cfg }
     end
     return nil
 end
 
-local function keyOf(e)
-    if e.anm2 then return "a:" .. e.anm2 .. ":" .. (e.anim or "") .. ":" .. (e.frame or 0) end
-    if e.gfx then return "g:" .. e.gfx .. ":" .. (e.size or 32) end
-    if e.trinket then return "t:" .. e.trinket end
-    if e.id then return "c:" .. e.id end
+local function keyOf(entry)
+    if entry.anm2 then return "a:" .. entry.anm2 .. ":" .. (entry.anim or "") .. ":" .. (entry.frame or 0) end
+    if entry.gfx then return "g:" .. entry.gfx .. ":" .. (entry.size or 32) end
+    if entry.trinket then return "markType:" .. entry.trinket end
+    if entry.id then return "c:" .. entry.id end
     return nil
 end
 
@@ -149,12 +150,12 @@ local MARK_GROUPS = {
 }
 
 local function checkMark(playerType, mark)
-    local t = type(mark)
-    if t == "number" then
+    local markType = type(mark)
+    if markType == "number" then
         return (Isaac.GetCompletionMark(playerType, mark) or 0) >= 1
     end
 
-    local group = (t == "string" and MARK_GROUPS[mark]) or (t == "table" and mark)
+    local group = (markType == "string" and MARK_GROUPS[mark]) or (markType == "table" and mark)
     if not group or #group == 0 then
         Isaac.DebugString("[URR] unknown mark: " .. tostring(mark))
         return false
@@ -169,49 +170,49 @@ local function checkMark(playerType, mark)
 end
 
 function Icons.draw(entries, origin, showCheckmarks, settings, playerType)
-    for _, e in ipairs(entries) do
-        local key = keyOf(e)
+    for _, entry in ipairs(entries) do
+        local key = keyOf(entry)
         if key then
             local icon = cache[key]
             if icon == nil then
-                icon = build(e) or false
+                icon = build(entry) or false
                 cache[key] = icon
             end
 
-            local visible = not e.hidden
-            if visible and e.setting and settings then
-                visible = settings[e.setting] == true
+            local visible = not entry.hidden
+            if visible and entry.setting and settings then
+                visible = settings[entry.setting] == true
             end
 
             if icon and visible then
                 
-                local n = state[e]
+                local n = state[entry]
                 local unlocked = false
                 if n == nil or n.ver ~= version then
-                    if e.achievement then
-                        unlocked = Isaac.GetPersistentGameData():Unlocked(e.achievement) --via achievements.xml
+                    if entry.achievement then
+                        unlocked = Isaac.GetPersistentGameData():Unlocked(entry.achievement) --via achievements.xml
                     elseif icon.cfg and icon.cfg.AchievementID and icon.cfg.AchievementID > 0 then
                         unlocked = icon.cfg:IsAvailable() --check if item is available to spawn
-                    elseif e.isUnlocked then
-                        unlocked = e.isUnlocked() --custom unlocked, currently unused
-                    elseif e.mark and playerType then
-                        unlocked = checkMark(playerType, e.mark) --via completion mark(s)
+                    elseif entry.isUnlocked then
+                        unlocked = entry.isUnlocked() --custom unlocked, currently unused
+                    elseif entry.mark and playerType then
+                        unlocked = checkMark(playerType, entry.mark) --via completion mark(s)
                     end
-                    state[e] = { value = unlocked, ver = version }
+                    state[entry] = { value = unlocked, ver = version }
                 else unlocked = n.value end
 
                 local style = UNLOCKED_STYLES[settings and settings.fadeStyle] or UNLOCKED_STYLES.black
                 if not (unlocked and style.hide) then
 
-                local a = (e.alpha and settings and tonumber(settings[e.alpha])) or 1
+                local a = (entry.alpha and settings and tonumber(settings[entry.alpha])) or 1
                 if a > 0 then
-                local s = e.scale or 1
-                local pos = origin + e.pos
+                local s = entry.scale or 1
+                local pos = origin + entry.pos
                 icon.spr.Scale = Vector(s, s)
-                icon.spr.Rotation = e.rot or 0
+                icon.spr.Rotation = entry.rot or 0
                 
                 -- shadow
-                if not e.noShadow then
+                if not entry.noShadow then
                     icon.spr.Color = (a < 1) and Color(0, 0, 0, 0.35 * a) or SHADOW_COLOR
                     icon.spr:Render(pos + SHADOW_OFFSET)
                 end
