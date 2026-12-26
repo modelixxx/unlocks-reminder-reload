@@ -1,6 +1,7 @@
 local ModSupport = {}
 local ZWSP = string.char(226, 128, 139) --epiphany tarnished check
 
+
 local MODS = {
     FiendFolio = function()
         return Isaac.GetPlayerTypeByName("Fiend", false) ~= -1
@@ -98,19 +99,27 @@ function ModSupport.addPack(pack)
 end
 
 local BUILTIN_MODS = {
-    FiendFolio = "scripts.mods.fiendfolio",
-    Samael     = "scripts.mods.samael",
-    Epiphany   = "scripts.mods.epiphany",
+    FiendFolio = include("scripts.mods.fiendfolio"),
+    Samael     = include("scripts.mods.samael"),
+    Epiphany   = include("scripts.mods.epiphany"),
 }
 
 function ModSupport.resolve(unlocks)
     if resolved then return end
 
     -- built in support
-    for modName, path in pairs(BUILTIN_MODS) do
+    for modName, loader in pairs(BUILTIN_MODS) do
         if MODS[modName]() then
-            include(path)(ModSupport, SHARED)
-            print("[URR]: " .. modName .. " compatible, loaded")
+            if type(loader) ~= "function" then
+                Isaac.DebugString("[URR] " .. modName .. " not loaded: " .. tostring(loader))
+            else
+                local ok, err = pcall(loader, ModSupport, SHARED)
+                if ok then
+                    print("[URR] " .. modName .. " compatible, loaded")
+                else
+                    print("[URR] " .. modName .. " failed: " .. tostring(err))
+                end
+            end
         end
     end
 
@@ -130,5 +139,7 @@ function ModSupport.isModded(playerType)
     if not playerType then return false end
     return playerType >= PlayerType.NUM_PLAYER_TYPES
 end
+
+
 
 return ModSupport
