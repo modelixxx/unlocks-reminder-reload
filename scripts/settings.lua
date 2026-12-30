@@ -14,6 +14,7 @@ local DEFAULTS = {
     unlocksAlpha = 1.0,
     marksAlpha = 1.0,
     namesAlpha = 1.0,
+    showMenuShadow = true
 }
 
 function Settings.load(mod)

@@ -1,7 +1,8 @@
 local mod = RegisterMod("Unlocks Reminder Reload", 1)
-
+local VERSION = "1.1"
 if not REPENTOGON then
-    Isaac.DebugString("No REPENTOGON :(")
+    Isaac.DebugString("No REPENTOGON. Please install it to use Unlocks Reminder Reload!")
+    print("No REPENTOGON. Please install it to use Unlocks Reminder Reload!")
     return
 end
 
@@ -87,7 +88,7 @@ mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PAGE, function(_, _
         Icons.draw(list, pos, settings.showCheckmarks, settings, playerType)
     end
     
-    local hiddenLayers = ModSupport.isModded(playerType) and HIDE_FOR_MODDED or nil
+    local hiddenLayers = ModSupport.shouldHideMarks(playerType) and HIDE_FOR_MODDED or nil
     Overlay.draw(CharacterMenu.GetBigCharPageSprite(), pos, LAYERS, settings, hiddenLayers)
 end)
 
@@ -96,7 +97,7 @@ local function applyLayers(getterName, activeMenu)
         local spr = CharacterMenu[getterName]()
         if not spr then return end
 
-        local isModded = ModSupport.isModded(CharacterMenu.GetSelectedCharacterPlayerType())
+        local isModded = ModSupport.shouldHideMarks(CharacterMenu.GetSelectedCharacterPlayerType())
 
         for _, layer in ipairs(LAYERS) do
             local l = spr:GetLayer(layer.id)
@@ -109,6 +110,20 @@ local function applyLayers(getterName, activeMenu)
             end
         end
     end
+end
+
+local function applyMenuShadow(activeMenu)
+    local spr = MenuManager.GetShadowSprite()
+    if not spr then return end
+
+    local l = spr:GetLayer(0)
+    if not l then return end
+
+    local a = 1
+    if activeMenu == MainMenuType.CHARACTER and settings.showMenuShadow == false then
+        a = 0
+    end
+    l:SetColor(Overlay.getAlphaColor(a))
 end
 
 mod:AddCallback(ModCallbacks.MC_MAIN_MENU_RENDER, function()
@@ -124,8 +139,10 @@ mod:AddCallback(ModCallbacks.MC_MAIN_MENU_RENDER, function()
     for _, name in ipairs(SPRITE_GETTERS) do
         applyLayers(name, activeMenu)
     end
+    applyMenuShadow(activeMenu)
 end)
 
+print("Unlocks Reminder Reload v" .. VERSION .. " loaded!")
 -- refreshing block aka optimize your shit
 mod:AddCallback(ModCallbacks.MC_POST_ACHIEVEMENT_UNLOCK, function(_)
     countersDirty = true
@@ -139,8 +156,13 @@ mod:AddCallback(ModCallbacks.MC_PRE_GAME_EXIT, function()
     Icons.invalidate()
 end)
 mod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function(_)
+    _G.URR_MODS_LOADED = true
     ModSupport.resolve(Data.unlocks)
 end)
+
+if _G.URR_MODS_LOADED then
+    ModSupport.resolve(Data.unlocks)
+end
 
 UnlocksReminderAPI = {
     VERSION = 1,
