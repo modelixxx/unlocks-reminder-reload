@@ -82,7 +82,33 @@ local CHARS = {
             shared.GENERIC_MARKS
         },
     },
-     --ff tainteds
+    {
+        mod = "FiendFolio",
+        character = "Inaba",
+        tainted = false,
+        entries = {
+            { item = "Ice IX",   pos = Vector(92, 199), scale = 0.5 },--mom
+            { item = "Isolated",   pos = Vector(122, 202), scale = 0.6 },--delirium
+            { item = "Acupuncture Needles",   pos = Vector(112, 214), scale = 0.6 }, --isaac
+            { item = "Crushing Anxiety",   pos = Vector(126, 221), scale = 0.6 },--blue baby
+            { item = "Paranoia",   pos = Vector(104, 223), scale = 0.6 },--satan
+            { item = "Phoenix Elixir",   pos = Vector(116, 232), scale = 0.6 },--lamb
+            { trinket = "Sanguine Salivation",   pos = Vector(95, 237), scale = 0.6 },--bossrush
+            { item = "Hyperfixation", pos = Vector(92, 248), scale = 0.6 },--hush
+            { item = "Boundless Parasol",   pos = Vector(107, 246), scale = 0.6 }, --mother
+            { item = "Dumb Bunny",   pos = Vector(120, 250), scale = 0.6 },--beast
+            { item = "Lil Inaba",   pos = Vector(99, 208), scale = 0.6 },--moms heart
+            { item = "Bullet Hell",   pos = Vector(131, 235), scale = 0.6 },--mega satan
+            { item = "Sertraline Pack",   pos = Vector(134, 206), scale = 0.6 }, --greed
+            { item = "Repression", pos = Vector(140, 217), scale = 0.6 },--greedier
+            shared.GENERIC_FULL,
+            { item = "Rabbit's Foot", pos = Vector(148.0, 237.0), scale = 0.6 },--all
+            FF_NEWMARK,
+            { item = "Hare-Trigger", pos = Vector(138.0, 254.0), scale = 0.5 },--ff any final boss
+            shared.GENERIC_MARKS
+        },
+    },
+    -------------------- tainteds -------------------- 
     {
         mod = "FiendFolio",
         character = "Fiend",
@@ -133,7 +159,24 @@ local CHARS = {
             { item = "Magic Bullet", pos = Vector(138.0, 254.0), scale = 0.5 },--ff any final boss
             shared.GENERIC_MARKS_TAINTED
         },
-    },   
+    },
+    {
+        mod = "FiendFolio",
+        character = "Inaba",
+        tainted = true,
+        entries = {
+            { item = "Ocular Spectrum",   pos = Vector(122, 202), scale = 0.8 },--delirium
+            { trinket = "Lunatic Eye",   pos = Vector(115, 219), scale = 0.6 }, --isaac,bb,satan,lamb
+            { gfx = "gfx/ui/unlocks reminder/icons/mods/fiendfolio/invisible_moon.png", size = 64, achievement = "FF_THE_INVISIBLE_MOON",   pos = Vector(137, 211), scale = 0.3 },--greedier
+            { gfx = "gfx/ui/unlocks reminder/icons/mods/fiendfolio/soulofinaba.png", achievement = "FF_SOUL_OF_INABA",   pos = Vector(93.0, 238.0), scale = 0.5 },--bossrush,hush
+            { trinket = "Dad's USB",   pos = Vector(106.0, 246.0), scale = 0.6 },--mother
+            { item = "Mysterious Fedora",   pos = Vector(120.0, 250.0), scale = 0.6 },--beast
+            { gfx = "gfx/ui/unlocks reminder/icons/mods/fiendfolio/heart_shard.png", size = 64, achievement = "FF_SOUL_SHARD",   pos = Vector(133.0, 232.0), scale = 0.4 },--mega satan
+            FF_NEWMARK,
+            { item = "Shadow Rabbits", pos = Vector(138.0, 254.0), scale = 0.5 },--ff any final boss
+            shared.GENERIC_MARKS_TAINTED
+        },
+    },  
 }
 
 for _, pack in ipairs(CHARS) do
