@@ -23,6 +23,7 @@ local CHECKBOX_DAILYSUNLOCKS_ID = "URR_showDailys"
 local SLIDER_MARKS_ALPHA = "URR_marksOpacity"
 local SLIDER_NAMES_ALPHA = "URR_namesOpacity"
 local FADE_STYLE = "URR_fadeStyle"
+local CHECKBOX_SHADOW_ID = "URR_showMenuShadow"
 
 function Menu.init(settings, onChange)
     if ImGui.ElementExists(MENU_ID) then
@@ -87,8 +88,13 @@ function Menu.init(settings, onChange)
     end,
     FADE_LABELS,
     indexOf(FADE_KEYS, settings.fadeStyle),
-    false
-)
+    false)
+
+    ImGui.AddCheckbox(TAB_ID, CHECKBOX_SHADOW_ID, "Show Isaac's head shadow", function (newVal)
+        settings.showMenuShadow = newVal
+        onChange()
+    end, settings.showMenuShadow)
+    ImGui.SetHelpmarker(CHECKBOX_SHADOW_ID, "Toggle the visibility of the circular shadow right on top of the unlocks, which may improve their visibility.")
 end
 
 return Menu
