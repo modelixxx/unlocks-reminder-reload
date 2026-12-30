@@ -9,7 +9,7 @@
 
 Greet the new Reminders Reload - a remake-ish version of the old quality of life mod, now with remade unlocks, config and infinite potential.
 
-[b] This mod requires [url=https://repentogon.com/]REPENTOGON[/url] and is complatible with Repentance. It won't function properly without it. To see the non-rgon version, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3334902042]go to the old version of the mod.[/url] [/b]
+[b] This mod requires [url=https://repentogon.com/]REPENTOGON[/url]. It won't function properly without it. To see the non-rgon version, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3334902042]go to the old version of the mod.[/url] [/b]
 
 [img] https://i.postimg.cc/bvJhxV4c/features.png [/img]
 [list]
@@ -36,14 +36,14 @@ Unlocks Reminder Reload currently supports the following mods (with more to come
 You can add your own Reminders to your great characters using the mod's API. The process is rather simple - use UnlocksReminderAPI.AddPack function in your code somewhere to then add your entries. Visit the project on GitHub for the full instruction.
 
 [img] https://i.postimg.cc/Qd75XSfh/feedback.png [/img]
-This is my first full-on lua mod, and it turned out to be a lot bigger than I expected. So any feedback is really welcomed.
+This is my first full-on lua mod, and it turned out to be a lot bigger than I expected, and probably with more features to come. So any feedback is really welcomed.
 [list] 
 [*] [url=https://github.com/modelixxx/unlocks-reminder-reload]Check this project out on GitHub![/url] (includes a README on the mod's API)
 [*] If you wanna report a bug, give a suggestion, propose a fix etc., you can post an issue on GitHub, write it in the pinned discussions, or if you have a more serious suggestion (like a collab or dev cooperation), then you can send me a DM on discord (modelix), just please don't spam with little problems - use steam or GitHub instead for this. [/list]
 
 Please enjoy. [b]And I still love you.[/b]
 [img]https://i.postimg.cc/vH2ftBc9/2eda35b73faab7d7f831de8aa282e0ae.gif [/img]</description>
-    <version>1.2</version>
+    <version>1.3</version>
     <visibility>Private</visibility>
     <tag id="Lua"/>
     <tag id="Items"/>

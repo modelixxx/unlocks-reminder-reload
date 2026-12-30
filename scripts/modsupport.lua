@@ -1,7 +1,7 @@
 local ModSupport = {}
 local ZWSP = string.char(226, 128, 139) --epiphany tarnished check
 
-
+--checking if mod is loaded. can be done via character, achievement, item
 local MODS = {
     FiendFolio = function()
         return Isaac.GetPlayerTypeByName("Fiend", false) ~= -1
@@ -12,6 +12,15 @@ local MODS = {
     Epiphany = function()
         return Isaac.GetPlayerTypeByName(ZWSP .. "Isaac", false) ~= -1
     end,
+    RepPlus = function ()
+        return Isaac.GetItemIdByName("Ordinary Life") ~= -1
+    end,
+    CommunityRemix = function ()
+        return Isaac.GetPlayerTypeByName("Adam", false) ~= 1
+    end,
+    Andromeda = function ()
+        return Isaac.GetPlayerTypeByName("Andromeda", false) ~= 1
+    end
 }
 
 local function isModLoaded(modName)
@@ -26,9 +35,12 @@ local SHARED = {
     GENERIC_MARKS = { gfx = "gfx/ui/unlocks reminder/icons/other/marks_generic.png", size = 128, pos = Vector(115, 227), scale = 0.5, setting = "showMarks", alpha = "marksAlpha" },
     GENERIC_MARKS_TAINTED = { gfx = "gfx/ui/unlocks reminder/icons/other/marks_generic_tainted.png", size = 128, pos = Vector(115, 227), scale = 0.5, setting = "showMarks", alpha = "marksAlpha" },
     GENERIC_FULL = { gfx = "gfx/ui/unlocks reminder/icons/other/fullcompletepaper.png", size = 128, pos = Vector(148.0, 237.0), scale = 0.3 },
-}
+    NO_UNLOCKS = { gfx = "gfx/ui/unlocks reminder/icons/other/no_unlocks.png", size = 128, pos = Vector(114.0, 229.0), scale = 0.5 },
+  }
+
 ModSupport.SHARED = SHARED
 local PACKS = {}
+local customMarks = {}
 
 local resolved = false
 local resolvedUnlocks = nil
@@ -50,35 +62,62 @@ local function resolvePack(pack, unlocks)
     for _, e in ipairs(pack.entries) do
         local entry = {}
         for k, v in pairs(e) do entry[k] = v end
-        entry.item, entry.trinket, entry.achievement = nil, nil, nil
+        entry.item, entry.id, entry.trinket, entry.achievement = nil, nil, nil, nil
 
         local ok = false
-        if e.item then
+        local who = tostring(pack.character or playerType)
+
+        if type(e.id) == "number" and e.id > 0 then
+            entry.id = e.id
+            ok = true
+        elseif type(e.item) == "string" and e.item ~= "" then
             local id = Isaac.GetItemIdByName(e.item)
-            if id ~= -1 then entry.id = id; ok = true 
-            else Isaac.DebugString("[URR API] " .. tostring(pack.character or playerType) .. ": 'item' named '" .. tostring(e.item) .. "' not found.")
+            if id and id > 0 then
+                entry.id = id
+                ok = true
+            else
+                Isaac.DebugString("[URR API] " .. who .. ": 'item' named '" .. e.item .. "' not found.")
             end
-        elseif e.trinket then
+        elseif type(e.trinket) == "number" and e.trinket > 0 then
+            entry.trinket = e.trinket
+            ok = true
+        elseif type(e.trinket) == "string" and e.trinket ~= "" then
             local id = Isaac.GetTrinketIdByName(e.trinket)
-            if id ~= -1 then entry.trinket = id; ok = true
-            else Isaac.DebugString("[URR API] " .. tostring(pack.character or playerType) .. ": 'trinket' named '" .. tostring(e.trinket) .. "' not found.")
+            if id and id > 0 then
+                entry.trinket = id
+                ok = true
+            else
+                Isaac.DebugString("[URR API] " .. who .. ": 'trinket' named '" .. e.trinket .. "' not found.")
             end
-        elseif e.gfx then
+        elseif type(e.anm2) == "string" and e.anm2 ~= "" then
+            ok = true
+        elseif type(e.gfx) == "string" and e.gfx ~= "" then
             ok = true
         end
 
-        if ok and e.achievement then
-            local aid = Isaac.GetAchievementIdByName(e.achievement)
-            if aid and aid > 0 then
-                entry.achievement = aid
-            else
-                Isaac.DebugString("[URR API] achievement not found: " .. tostring(e.achievement))
+        if ok and e.achievement ~= nil then
+            if type(e.achievement) == "number" and e.achievement > 0 then
+                entry.achievement = e.achievement
+            elseif type(e.achievement) == "string" and e.achievement ~= "" then
+                local aid = Isaac.GetAchievementIdByName(e.achievement)
+                if aid and aid > 0 then
+                    entry.achievement = aid
+                else
+                    Isaac.DebugString("[URR API] achievement not found: " .. e.achievement)
+                end
             end
         end
 
         if ok then
             list[#list + 1] = entry
+            if e == SHARED.GENERIC_MARKS or e == SHARED.GENERIC_MARKS_TAINTED then
+                customMarks[playerType] = true
+            end
         end
+    end
+
+    if pack.hideVanillaMarks then
+        customMarks[playerType] = true
     end
     unlocks[playerType] = list
 end
@@ -102,6 +141,9 @@ local BUILTIN_MODS = {
     FiendFolio = include("scripts.mods.fiendfolio"),
     Samael     = include("scripts.mods.samael"),
     Epiphany   = include("scripts.mods.epiphany"),
+    RepPlus   = include("scripts.mods.repplus"),
+    CommunityRemix   = include("scripts.mods.communityremix"),
+    Andromeda = include("scripts.mods.andromeda")
 }
 
 function ModSupport.resolve(unlocks)
@@ -140,6 +182,9 @@ function ModSupport.isModded(playerType)
     return playerType >= PlayerType.NUM_PLAYER_TYPES
 end
 
+function ModSupport.shouldHideMarks(playerType)
+    return ModSupport.isModded(playerType) or customMarks[playerType] == true
+end
 
-
+ModSupport.isModLoaded = isModLoaded
 return ModSupport
