@@ -30,13 +30,13 @@ return function(ModSupport, shared)
             character = "Samael",
             tainted = true,
             entries = {
-                { item = "Memento Mori",  pos = Vector(122, 202), scale = 0.6 },--delirium
+                { item = "Memento Mori", mark = CompletionType.DELIRIUM,  pos = Vector(122, 202), scale = 0.6 },--delirium
                 { trinket = "Sigil of Samael", mark = "tainted_four",   pos = Vector(114, 217), scale = 0.6 }, --isaac,bb,satan,lamb
-                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/xiiir.png", size = 32 ,   pos = Vector(137, 211), scale = 0.5 },--greedier
-                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/soulofsamael.png", size = 32,   pos = Vector(93.0, 238.0), scale = 0.5 },--bossrush,hush
-                { item = "Thanatophilia",   pos = Vector(106.0, 246.0), scale = 0.6 },--mother
-                { trinket = "Sigil of Lilith",   pos = Vector(120.0, 250.0), scale = 0.6 },--beast
-                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/ferryman.png", size = 64, pos = Vector(133.0, 232.0), scale = 0.5 },--mega satan
+                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/xiiir.png", mark = CompletionType.ULTRA_GREEDIER, size = 32 ,   pos = Vector(137, 211), scale = 0.5 },--greedier
+                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/soulofsamael.png", mark = "tainted_duo", size = 32,   pos = Vector(93.0, 238.0), scale = 0.5 },--bossrush,hush
+                { item = "Thanatophilia", mark = CompletionType.MOTHER,   pos = Vector(106.0, 246.0), scale = 0.6 },--mother
+                { trinket = "Sigil of Lilith",  mark = CompletionType.BEAST,  pos = Vector(120.0, 250.0), scale = 0.6 },--beast
+                { gfx = "gfx/ui/unlocks reminder/icons/mods/samael/ferryman.png", mark = CompletionType.MEGA_SATAN, size = 64, pos = Vector(133.0, 232.0), scale = 0.5 },--mega satan
 
                 shared.GENERIC_MARKS_TAINTED
                 },
