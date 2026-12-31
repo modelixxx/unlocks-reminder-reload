@@ -16,6 +16,9 @@ Unlocks Reminder Reload currently supports the following mods (with more to come
 - [Fiend Folio: RELOADED](https://steamcommunity.com/sharedfiles/filedetails/?id=3778123093)
 - [Samael](https://steamcommunity.com/sharedfiles/filedetails/?id=897795840)
 - [Epiphany](https://steamcommunity.com/sharedfiles/filedetails/?id=3012430463)
+- [Repentance Plus!](https://steamcommunity.com/sharedfiles/filedetails/?id=2627014611)
+- [Community Remix](https://steamcommunity.com/sharedfiles/filedetails/?id=3128085237)
+- [Andromeda](https://steamcommunity.com/sharedfiles/filedetails/?id=2722017893)
 
 ## Unlocks Reminder API
 Warning: this is currently experimental and has the possibility to not work perfectly. The feedback from those who'd test it would be very appreciated.
@@ -24,3 +27,4 @@ You can add your own Reminders to your great characters using the mod's API. The
 
 ## Author's note
 This is my first mod on full-on lua, and it turned out to be a lot bigger than I expected. If you've found a bug / crash / have a suggestion regarding code, mod etc., please don't be shy to connect me via github/steam/discord. Any help in further polishing of the mod is greatly appreciated.
+Also, the mod has saved sprites from other mods. It is done exclusively to make the work with some particular unlocks easier and not so dependent on other mod (e.g. if mod's author changes the location/name of sprite so that URR won't lose the unlock). All of the work saved in gfx/ui/unlocks reminder/icons/mods belongs to the mod's authors.
