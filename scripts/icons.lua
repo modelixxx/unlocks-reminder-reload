@@ -192,14 +192,16 @@ function Icons.draw(entries, origin, showCheckmarks, settings, playerType)
                     if entry.achievement then
                         unlocked = Isaac.GetPersistentGameData():Unlocked(entry.achievement) --via achievements.xml
                     elseif icon.cfg and icon.cfg.AchievementID and icon.cfg.AchievementID > 0 then
-                        unlocked = icon.cfg:IsAvailable() --check if item is available to spawn
+                        unlocked = Isaac.GetPersistentGameData():Unlocked(icon.cfg.AchievementID) --check if item is available to spawn
                     elseif entry.isUnlocked then
                         unlocked = entry.isUnlocked() --custom unlocked, currently unused
-                    elseif entry.mark and playerType then
-                        unlocked = checkMark(playerType, entry.mark) --via completion mark(s)
                     end
+                    if not unlocked and entry.mark and playerType then
+                        unlocked = checkMark(playerType, entry.mark) --fallback to marks if all of the above return false
+                    end
+
                     state[entry] = { value = unlocked, ver = version }
-                else unlocked = n.value end
+                    else unlocked = n.value end
 
                 local style = UNLOCKED_STYLES[settings and settings.fadeStyle] or UNLOCKED_STYLES.black
                 if not (unlocked and style.hide) then
