@@ -16,10 +16,10 @@ local MODS = {
         return Isaac.GetItemIdByName("Ordinary Life") ~= -1
     end,
     CommunityRemix = function ()
-        return Isaac.GetPlayerTypeByName("Adam", false) ~= 1
+        return Isaac.GetPlayerTypeByName("Adam", false) ~= -1
     end,
     Andromeda = function ()
-        return Isaac.GetPlayerTypeByName("Andromeda", false) ~= 1
+        return Isaac.GetPlayerTypeByName("Andromeda", false) ~= -1
     end
 }
 
