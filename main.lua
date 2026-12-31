@@ -1,5 +1,5 @@
 local mod = RegisterMod("Unlocks Reminder Reload", 1)
-local VERSION = "1.1"
+local VERSION = "1.11"
 if not REPENTOGON then
     Isaac.DebugString("No REPENTOGON. Please install it to use Unlocks Reminder Reload!")
     print("No REPENTOGON. Please install it to use Unlocks Reminder Reload!")
@@ -130,6 +130,10 @@ mod:AddCallback(ModCallbacks.MC_MAIN_MENU_RENDER, function()
     local activeMenu = MenuManager.GetActiveMenu()
     if activeMenu ~= lastMenu then
         if lastMenu == MainMenuType.SAVES then
+            Icons.invalidate()
+            countersDirty = true
+        end
+        if activeMenu == MainMenuType.CHARACTER then
             Icons.invalidate()
             countersDirty = true
         end
